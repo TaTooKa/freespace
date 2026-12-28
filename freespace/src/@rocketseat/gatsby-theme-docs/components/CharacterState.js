@@ -1,11 +1,8 @@
 import React from "react";
+import { loadCharacter } from '/src/lib/characterStorage';
 
 const CharacterState = () => {
-
-  const windowGlobal = typeof window !== 'undefined' && window
-
-  const savedCharacterStr = windowGlobal ? windowGlobal.localStorage.getItem("character") : "{}"
-  const savedCharacter = JSON.parse(savedCharacterStr) || {}
+  const savedCharacter = loadCharacter();
 
   const characterState = savedCharacter.state || "inControl"
 

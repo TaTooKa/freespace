@@ -1,12 +1,10 @@
 import React from 'react';
 import { traits } from '/src/pages/character-traits.js';
+import { loadTraits } from '/src/lib/characterStorage';
 
 const AffectingTraits = ({ promptName }) => {
 
-  const windowGlobal = typeof window !== 'undefined' && window
-
-  const savedTraitsStr = windowGlobal ? windowGlobal.localStorage.getItem("traits") : "{}"
-  const savedTraits = JSON.parse(savedTraitsStr) || {}
+  const savedTraits = loadTraits();
 
   var affectingTraits = {};
 

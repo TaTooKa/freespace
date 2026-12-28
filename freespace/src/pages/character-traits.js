@@ -3,6 +3,7 @@ import Layout from '@rocketseat/gatsby-theme-docs/src/components/Layout';
 import Seo from '@rocketseat/gatsby-theme-docs/src/components/SEO';
 
 import Trait from '/src/@rocketseat/gatsby-theme-docs/components/Trait'
+import { loadTraits, saveTraitState } from '/src/lib/characterStorage';
 
 // import placeholder_art from '/src/images/placeholder.png';
 // import acepilot_art from '/src/images/acepilot.jpg';
@@ -356,8 +357,6 @@ import Trait from '/src/@rocketseat/gatsby-theme-docs/components/Trait'
   }
 
 function CharacterStats() {
-  const windowGlobal = typeof window !== 'undefined' && window
-
   const headings = [
     {depth: 2, value: "SKILLS AND BACKGROUND"},
     {depth: 2, value: "ITEMS AND GEAR"},
@@ -369,12 +368,8 @@ function CharacterStats() {
   );
 
   const [inputs, setInputs] = useState(() => {
-    const savedTraitsStr = windowGlobal ? windowGlobal.localStorage.getItem("traits") : "{}"
-    const savedTraits = JSON.parse(savedTraitsStr)
-    const defaultTraits = {'trait-toggle': 'toggleVisibilityAll'};
     turnOnForm();
-
-    return savedTraits || defaultTraits;
+    return loadTraits();
   })
 
   const handleChange = (event) => {
@@ -398,10 +393,6 @@ function CharacterStats() {
   }, [inputs]);
 
   const saveCharacter = () => {
-    if ( windowGlobal ) {
-      windowGlobal.localStorage.setItem("traits", JSON.stringify(inputs))
-    }
-
     // Update current traits textbox
     var active_traits_el = document.getElementById('active-traits-text');
     var all_traits_names_and_links = [];
@@ -427,10 +418,8 @@ function CharacterStats() {
         activeTraits = "NONE YET. Pick 3 TRAITS to start."
         active_traits_el.textContent = activeTraits;
     }
-    if ( windowGlobal ) {
-      windowGlobal.localStorage.setItem("activeTraits", activeTraits);
-      toggleVisibility(inputs['trait-toggle']);
-    }
+    saveTraitState(inputs, activeTraits);
+    toggleVisibility(inputs['trait-toggle']);
   }
 
   async function toggleVisibility(setting) {

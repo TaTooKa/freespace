@@ -1,4 +1,5 @@
 import React from 'react';
+import { loadCharacter } from '/src/lib/characterStorage';
 
 function isNumeric(n) {
   return !isNaN(parseFloat(n)) && isFinite(n);
@@ -6,10 +7,7 @@ function isNumeric(n) {
 
 const Stat = ({name}) => {
 
-  const windowGlobal = typeof window !== 'undefined' && window
-
-  const savedCharacterStr = windowGlobal ? windowGlobal.localStorage.getItem("character") : "{}"
-  const savedCharacter = JSON.parse(savedCharacterStr) || {}
+  const savedCharacter = loadCharacter();
 
   var statValue = 1;
   var classes = "stat-value";

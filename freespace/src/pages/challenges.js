@@ -3,10 +3,15 @@ import React, { useState, useEffect } from "react"
 import Layout from '@rocketseat/gatsby-theme-docs/src/components/Layout';
 import Seo from '@rocketseat/gatsby-theme-docs/src/components/SEO';
 import Challenge from '/src/@rocketseat/gatsby-theme-docs/components/Challenge'
+import {
+  loadArchivedChallenges,
+  loadCharacter,
+  loadChallenges,
+  saveArchivedChallenges as persistArchivedChallenges,
+  saveChallenges as persistChallenges,
+} from '/src/lib/characterStorage';
 
 function Challenges() {
-  const windowGlobal = typeof window !== 'undefined' && window;
-
   const delay = ms => new Promise(
     resolve => setTimeout(resolve, ms)
   );
@@ -23,74 +28,12 @@ function Challenges() {
       }
   }
 
-  const getCharacterArcChallenge = (characterArcName) => {
-      return {
-        "name": "CHARACTER ARC: "+characterArcName,
-        "progress": 1,
-        "rank": "epic",
-        "state": "active",
-        "indent": 0,
-        "minimized": false,
-        "characterArc": true,
-      }
-  }
-
-  const getCharacterArcName = () => {
-    const savedCharacterStr = windowGlobal ? windowGlobal.localStorage.getItem("character") : "{}";
-    var characterArcName = "";
-    if (savedCharacterStr && savedCharacterStr != "{}") {
-      const savedCharacter = JSON.parse(savedCharacterStr);
-      characterArcName = savedCharacter['characterArc'];
-    } 
-    return characterArcName;
-  }
-
-  const characterArcChallengeIsPresent = (challenges) => {
-    var characterArcChallengeIsPresent = false;
-    for (var i=0; i < challenges.length; i++) {
-      if (challenges[i]["characterArc"]) {
-        characterArcChallengeIsPresent = true;
-      }
-    }
-    return characterArcChallengeIsPresent;
-
-  }
-
-  const getDefaultChallenges = () => {
-    var defaultChallenges = [getNewChallenge()];
-    const characterArcName = getCharacterArcName();
-    if ( characterArcName != "" ) {
-      defaultChallenges.unshift(getCharacterArcChallenge(characterArcName));
-    } 
-    return defaultChallenges;
-  }
-
-  const [challenges, setChallenges] = useState(() => {
-    // initial value of challenges
-    const savedChallengesStr = windowGlobal ? windowGlobal.localStorage.getItem("challenges") : "{}";
-    const savedChallenges = JSON.parse(savedChallengesStr);
-
-    if (savedChallenges && !characterArcChallengeIsPresent(savedChallenges)) {
-      const characterArcName = getCharacterArcName();
-      if ( characterArcName != "" ) {
-        savedChallenges.unshift(getCharacterArcChallenge(characterArcName));
-      } 
-    }
-
-    // defaults
-    var defaultChallenges = getDefaultChallenges();
-
-    return savedChallenges || defaultChallenges;
-  });
-
-  const [archivedChallenges, setArchivedChallenges] = useState(() => {
-    // initial value of archived challenges
-    const savedArchivedChallengesStr = windowGlobal ? windowGlobal.localStorage.getItem("archivedChallenges") : "{}";
-    const savedArchivedChallenges = JSON.parse(savedArchivedChallengesStr);
-
-    return savedArchivedChallenges || [];
-
-  });
+  const [challenges, setChallenges] = useState(() =>
+    loadChallenges(loadCharacter())
+  );
+  const [archivedChallenges, setArchivedChallenges] = useState(
+    loadArchivedChallenges
+  );
 
   async function addChallenge()  {
     setChallenges(prevChallenges => ([...prevChallenges, getNewChallenge()]));
@@ -105,39 +48,17 @@ function Challenges() {
   };
 
   useEffect(() => {
-    const timeOutId = setTimeout(() => saveChallenges(challenges), 500);
+    const timeOutId = setTimeout(() => persistChallenges(challenges), 500);
     return () => clearTimeout(timeOutId);
   }, [challenges]);
 
   useEffect(() => {
-    const timeOutId = setTimeout(() => saveArchivedChallenges(archivedChallenges), 500);
+    const timeOutId = setTimeout(
+      () => persistArchivedChallenges(archivedChallenges),
+      500
+    );
     return () => clearTimeout(timeOutId);
   }, [archivedChallenges]);
-
-  const saveChallenges = () => {
-    if ( windowGlobal ) {
-      windowGlobal.localStorage.setItem("challenges", JSON.stringify(challenges));
-    }
-    saveCharacterArcProgress(challenges);
-  }
-
-  const saveArchivedChallenges = () => {
-    if ( windowGlobal ) {
-      windowGlobal.localStorage.setItem("archivedChallenges", JSON.stringify(archivedChallenges));
-    }
-  }
-
-  const saveCharacterArcProgress = (challenges) => {
-    if ( windowGlobal ) {
-      var characterArcProgress = 0;
-      challenges.forEach((challenge) => {
-        if (challenge["characterArc"]) {
-          characterArcProgress = challenge["progress"];
-        }
-      })
-      windowGlobal.localStorage.setItem("characterArcProgress", characterArcProgress);
-    }
-  }
 
   return (
     <Layout title="CHALLENGES">

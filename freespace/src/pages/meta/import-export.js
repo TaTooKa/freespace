@@ -2,12 +2,13 @@ import React from 'react';
 
 import Layout from '@rocketseat/gatsby-theme-docs/src/components/Layout';
 import Seo from '@rocketseat/gatsby-theme-docs/src/components/SEO';
+import {
+    clearAllLocalData,
+    loadCharacterBundle,
+    saveCharacterBundle,
+} from '/src/lib/characterStorage';
 
 export default function importExport() {
-    var characterData = {};
-
-    const windowGlobal = typeof window !== 'undefined' && window
-
     function download(content, fileName, contentType) {
         var a = document.createElement("a");
         var file = new Blob([content], {type: contentType});
@@ -22,72 +23,35 @@ export default function importExport() {
         }
         var reader = new FileReader();
         reader.onload = function(e) {
-            var contents = e.target.result;
-            saveCharacterData(contents);
+            try {
+                const loadedCharacterData = JSON.parse(e.target.result);
+                if (!saveCharacterBundle(loadedCharacterData)) {
+                    alert("The character file could not be imported. No data was changed.");
+                    return;
+                }
+                window.location.href = '/character-stats';
+            } catch (error) {
+                alert("Error while loading JSON file: " + error.message);
+            }
+        };
+        reader.onerror = function() {
+            alert("The selected file could not be read.");
         };
         reader.readAsText(file);
-
-        window.location.href = '/character-stats';
-    }
-
-    function saveCharacterData(characterDataStr) {
-        var loadedCharacterData = {}
-        try {
-            loadedCharacterData = JSON.parse(characterDataStr);
-        } catch (e) {
-            alert("Error while loading JSON file: "+ e);
-            return;
-        }
-        const loadedCharacterStats = loadedCharacterData['character'];
-        const loadedCharacterTraits = loadedCharacterData['traits'];
-        const loadedCharacterActiveTraits = loadedCharacterData['activeTraits'];
-        const loadedCharacterChallenges = loadedCharacterData['challenges'];
-        const loadedCharacterArchivedChallenges = loadedCharacterData['archivedChallenges'];
-
-        if ( windowGlobal ) {
-            windowGlobal.localStorage.setItem("character", JSON.stringify(loadedCharacterStats));
-            windowGlobal.localStorage.setItem("traits", JSON.stringify(loadedCharacterTraits));
-            windowGlobal.localStorage.setItem("activeTraits", loadedCharacterActiveTraits);
-            windowGlobal.localStorage.setItem("challenges", JSON.stringify(loadedCharacterChallenges));
-            windowGlobal.localStorage.setItem("archivedChallenges", JSON.stringify(loadedCharacterArchivedChallenges));
-        }
-
     }
 
     function exportCharacter() {
-        // character stats
-        const savedCharacterStr = windowGlobal ? windowGlobal.localStorage.getItem("character") : "{}"
-        const savedCharacter = JSON.parse(savedCharacterStr)
-        
-        // character traits
-        const savedTraitsStr = windowGlobal ? windowGlobal.localStorage.getItem("traits") : "{}"
-        const savedTraits = JSON.parse(savedTraitsStr)
-
-        // character traits
-        const savedActiveTraits = windowGlobal ? windowGlobal.localStorage.getItem("activeTraits") : "{}"
-
-        // challenges
-        const savedChallengesStr = windowGlobal ? windowGlobal.localStorage.getItem("challenges") : "{}"
-        const savedChallenges = JSON.parse(savedChallengesStr)
-
-        // archived challenges
-        const savedArchivedChallengesStr = windowGlobal ? windowGlobal.localStorage.getItem("archivedChallenges") : "{}"
-        const savedArchivedChallenges = JSON.parse(savedArchivedChallengesStr)
-
-        characterData['character'] = savedCharacter;
-        characterData['traits'] = savedTraits;
-        characterData['activeTraits'] = savedActiveTraits;
-        characterData['challenges'] = savedChallenges;
-        characterData['archivedChallenges'] = savedArchivedChallenges;
-
-        var filename = savedCharacter['name'].replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        const characterData = loadCharacterBundle();
+        const characterName = characterData.character.name || 'character';
+        const filename = characterName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
         download(JSON.stringify(characterData), filename, 'application/json');
     }
 
     function deleteAllData() {
-        if ( windowGlobal ) {
-            localStorage.clear();
+        if (clearAllLocalData()) {
             window.location.href = '/';
+        } else {
+            alert("Saved data could not be cleared. Please try again.");
         }
     }
 

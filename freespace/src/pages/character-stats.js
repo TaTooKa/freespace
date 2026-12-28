@@ -3,34 +3,21 @@ import Layout from '@rocketseat/gatsby-theme-docs/src/components/Layout';
 import Seo from '@rocketseat/gatsby-theme-docs/src/components/SEO';
 import Chart from 'chart.js/auto';
 import { useTheme, Global, css } from '@emotion/react';
+import {
+  loadActiveTraits,
+  loadCharacter,
+  loadCharacterArcProgress,
+  saveCharacter,
+} from '/src/lib/characterStorage';
 
 function CharacterStats() {
   const theme = useTheme();
-  const windowGlobal = typeof window !== 'undefined' && window
-  var activeTraits = windowGlobal ? windowGlobal.localStorage.getItem("activeTraits") : "";
-  var characterArcProgress = windowGlobal ? windowGlobal.localStorage.getItem("characterArcProgress") : "0";
+  const activeTraits = loadActiveTraits();
+  const characterArcProgress = loadCharacterArcProgress();
 
   const [randHeartbeatPoints, setRandHeartbeatPoints] = useState(0);
 
-  const [inputs, setInputs] = useState(() => {
-    const savedCharacterStr = windowGlobal ? windowGlobal.localStorage.getItem("character") : "{}"
-    const savedCharacter = JSON.parse(savedCharacterStr)
-    return savedCharacter || {
-      name: "",
-      xpCurrent: "0",
-      xpTotal: "0",
-      state: "inControl",
-      health: "5",
-      psyche: "5",
-      resources: "5",
-      characterArc: "",
-      intellect: "1",
-      physique: "1",
-      dexterity: "1",
-      resolve: "1",
-      subterfuge: "1",
-    }
-  })
+  const [inputs, setInputs] = useState(loadCharacter);
 
   const characterArcs = [
     {"name": "Birthright", "description": "You have a claim to something important (a position, a deed, a legacy, some sort of power) that you must reach or redeem."},
@@ -78,19 +65,11 @@ function CharacterStats() {
     const timeOutId2 = setTimeout(() => handleStatsChart(), 100);
     // Traits 
     var traitsContainerEl = document.getElementById('traits-container');
-    if (!activeTraits) {
-      activeTraits = "NONE YET. Pick 3 in the <a href=\"/character-traits\">TRAITS PAGE</a>.";
-    }
-    traitsContainerEl.innerHTML = "Your current <a href=\"/character-traits\">TRAITS</a>:<br/>"+activeTraits;
+    const activeTraitsText = activeTraits || "NONE YET. Pick 3 in the <a href=\"/character-traits\">TRAITS PAGE</a>.";
+    traitsContainerEl.innerHTML = "Your current <a href=\"/character-traits\">TRAITS</a>:<br/>"+activeTraitsText;
 
     return () => clearTimeout(timeOutId);
   }, [inputs]);
-
-  const saveCharacter = () => {
-    if ( windowGlobal ) {
-      windowGlobal.localStorage.setItem("character", JSON.stringify(inputs))
-    }
-  }
 
   function setAlpha(hexString, alpha) {
     return hexString.slice(0, -2) + alpha;

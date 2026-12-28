@@ -40,6 +40,7 @@
     "start": "gatsby develop",
     "serve": "gatsby serve",
     "clean": "gatsby clean",
+    "test:storage": "node --test src/lib/characterStorage.test.js",
     "deploy": "gatsby build --prefix-paths && gh-pages -d public"
   }
 }
