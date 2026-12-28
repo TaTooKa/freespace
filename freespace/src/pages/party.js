@@ -438,6 +438,8 @@ function PartyPage() {
               </div>
             </header>
 
+            <h2>PARTY MEMBERS</h2>
+
             {party && Object.keys(party.members).length ? (
               <section className="party-members" aria-label="Party members">
                 {Object.values(party.members).map((member) => (

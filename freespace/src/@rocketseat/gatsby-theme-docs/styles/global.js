@@ -1772,6 +1772,9 @@ export default function GlobalStyle() {
               }
 
             }
+            .crew-challenge-toggle {
+              display: none;
+            }
             .hidden-selectors-container {
               display: none;
             }
