@@ -349,6 +349,7 @@ function PartyPage() {
     <Layout title="PARTY">
       <Seo title="Party" />
       <div className="party-page">
+        <p>Use this section to create an online party (or join an existing one via code) and sync with other players to share a view of their Characters, Challenges and shared Spaceship Modules.</p>
         <p className="party-notice">
           {code
             ? 'Online party sync is active. Character changes are shared after a short debounce; polling pauses while this tab is hidden.'
@@ -412,7 +413,7 @@ function PartyPage() {
               </div>
               <div className="party-actions">
                 <button onClick={addOrUpdateMyCharacter} disabled={busy}>
-                  ADD / UPDATE MY CHARACTER
+                  SYNC CHARACTER
                 </button>
                 <button onClick={leaveOnlineParty} disabled={busy}>
                   LEAVE PARTY
