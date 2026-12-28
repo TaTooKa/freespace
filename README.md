@@ -1,2 +1,3 @@
-# tatooka.github.io
-public github page ! :D
+# Free Space
+
+The Free Space tabletop RPG website and interactive character companion.

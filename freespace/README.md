@@ -9,4 +9,4 @@ The game can be played in solitary mode, or with others (GM-less or with a GM).
 
 <hr/>
 
-If you want to try the game, go to the [current url](https://freespace-rpg.vercel.app/) and start playing!
+If you want to try the game, visit [Free Space](https://freespace-rpg.vercel.app/) and start playing.

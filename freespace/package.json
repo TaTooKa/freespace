@@ -1,11 +1,14 @@
 {
-  "name": "gatsby-starter-rocketdocs",
+  "name": "freespace",
   "private": true,
-  "version": "1.0.0",
-  "description": "Out of the box Gatsby Starter for creating documentation websites easily and quickly. With support for MDX, code highlight, Analytics, SEO and more",
-  "author": "João Pedro Schmitz <hey@joaopedro.dev> (@jpedroschmitz)",
+  "version": "1.6.0",
+  "description": "Free Space RPG reference, character sheet, and rules website",
+  "author": "TaTooKa",
   "license": "MIT",
-  "starter-name": "gatsby-starter-rocketdocs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/TaTooKa/freespace.git"
+  },
   "dependencies": {
     "@material-ui/core": "^4.12.4",
     "@material-ui/icons": "^4.11.3",
@@ -13,10 +16,8 @@
     "chart.js": "^4.4.4",
     "gatsby": "^4.25.9",
     "gatsby-plugin-canonical-urls": "^4.2.0",
-    "gatsby-plugin-google-analytics": "^4.2.0",
     "gatsby-plugin-manifest": "^4.2.0",
     "gatsby-plugin-offline": "^5.2.0",
-    "gatsby-plugin-remove-trailing-slashes": "^4.2.0",
     "gatsby-plugin-sitemap": "^5.2.0",
     "prop-types": "^15.7.2",
     "react": "^17.0.2",
@@ -31,7 +32,8 @@
   },
   "keywords": [
     "gatsby",
-    "gatsby-starter"
+    "rpg",
+    "free-space"
   ],
   "scripts": {
     "build": "gatsby build",
