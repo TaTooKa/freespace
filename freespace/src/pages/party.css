@@ -194,7 +194,25 @@
 .party-member-state {
   color: #65c6ff;
   font-weight: 700;
-  margin: 0.8rem 0;
+  margin: 0;
+}
+
+.party-member-state dd {
+  font-size: 0.85rem;
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.party-member-state-label {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 .party-member-state.is-bad-spot,

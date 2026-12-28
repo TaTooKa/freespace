@@ -51,15 +51,15 @@ const PartyMemberCard = ({ member, isRemote }) => {
             <dd>{member.stats[key]}</dd>
           </div>
         ))}
+        <div
+          className={`party-member-state ${
+            member.state === 'IN A BAD SPOT' ? 'is-bad-spot' : ''
+          }`}
+        >
+          <dt className="party-member-state-label">Character state</dt>
+          <dd><i>{member.state}</i></dd>
+        </div>
       </dl>
-
-      <p
-        className={`party-member-state ${
-          member.state === 'IN A BAD SPOT' ? 'is-bad-spot' : ''
-        }`}
-      >
-        {member.state}
-      </p>
 
       <div className="party-member-tracks">
         {tracks.map(([label, key]) => (
