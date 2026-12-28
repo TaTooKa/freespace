@@ -6,9 +6,13 @@ const {
   exportPartySnapshot,
   getLocalParty,
   importPartySnapshot,
+  isRemoteParty,
   listLocalPartyCodes,
   parsePartySnapshot,
+  readPendingMember,
+  savePendingMember,
   saveLocalParty,
+  setRemoteParty,
 } = require('./partyStorage');
 
 function createLocalStorage(initialValues = {}) {
@@ -193,6 +197,24 @@ test('import can replace a corrupt same-code snapshot after explicit confirmatio
 
   assert.equal(importPartySnapshot(exportPartySnapshot('DEMA42', party), true), 'DEMA42');
   assert.deepEqual(getLocalParty('DEMA42'), party);
+});
+
+test('remote member timestamps validate and local imports clear remote retry state', () => {
+  const localStorage = createLocalStorage();
+  global.window = { localStorage };
+  const remoteParty = JSON.parse(JSON.stringify(party));
+  remoteParty.members.MARA2X.synced_at = 1763921077;
+  assert.equal(saveLocalParty('DEMA42', remoteParty), undefined);
+  assert.equal(getLocalParty('DEMA42').members.MARA2X.synced_at, 1763921077);
+
+  const pendingMember = JSON.parse(JSON.stringify(party.members.MARA2X));
+  savePendingMember('DEMA42', 'MARA2X', pendingMember);
+  assert.equal(readPendingMember('DEMA42').memberId, 'MARA2X');
+  setRemoteParty('DEMA42', true);
+  importPartySnapshot(exportPartySnapshot('DEMA42', party), true);
+
+  assert.equal(isRemoteParty('DEMA42'), false);
+  assert.equal(readPendingMember('DEMA42'), null);
 });
 
 test('a fully populated six-member snapshot stays within the planned size bound', () => {

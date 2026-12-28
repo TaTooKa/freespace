@@ -13,6 +13,7 @@
     "@material-ui/core": "^4.12.4",
     "@material-ui/icons": "^4.11.3",
     "@rocketseat/gatsby-theme-docs": "^3.2.0",
+    "@upstash/redis": "^1.41.1",
     "chart.js": "^4.4.4",
     "gatsby": "^4.25.9",
     "gatsby-plugin-canonical-urls": "^4.2.0",
@@ -41,6 +42,7 @@
     "serve": "gatsby serve",
     "clean": "gatsby clean",
     "test:storage": "node --test src/lib/characterStorage.test.js src/lib/partyStorage.test.js",
+    "test:party": "node --test src/lib/partyApiServer.test.js src/lib/partyStorage.test.js src/lib/partySync.test.js",
     "deploy": "gatsby build --prefix-paths && gh-pages -d public"
   }
 }

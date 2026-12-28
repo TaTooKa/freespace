@@ -9,6 +9,27 @@
   background: #10161d;
 }
 
+.party-local-notice.is-online {
+  border-left-color: #69d6a5;
+}
+
+.party-join-form {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.party-join-form input {
+  background: #10161d;
+  border: 1px solid #0ca4ff;
+  color: #d7e5ed;
+  font: inherit;
+  max-width: 8rem;
+  padding: 0.55rem;
+  text-transform: uppercase;
+}
+
 .party-actions {
   display: flex;
   flex-wrap: wrap;
@@ -163,6 +184,17 @@
 .party-member-xp {
   color: #b7c5ce;
   font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.party-member-sync {
+  color: #69d6a5;
+  font-size: 0.75rem;
+  margin: 0.4rem 0 0;
+}
+
+.party-member-sync.is-stale {
+  color: #ff79bf;
   font-weight: 700;
 }
 

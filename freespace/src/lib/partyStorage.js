@@ -1,6 +1,8 @@
 const PARTY_PREFIX = 'fs.party.';
 const ACTIVE_PARTY_KEY = 'fs.party.active';
 const MEMBER_ID_PREFIX = 'fs.party.member.';
+const REMOTE_PARTY_PREFIX = 'fs.party.remote.';
+const PENDING_MEMBER_PREFIX = 'fs.party.pending.';
 const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTVWXYZ234567';
 const CODE_PATTERN = /^[ABCDEFGHJKMNPQRSTVWXYZ234567]{6}$/;
 const MAX_PARTY_MEMBERS = 12;
@@ -72,6 +74,7 @@ function isValidMember(member, memberId) {
       'traits',
       'vehicleModules',
       'challenges',
+      'synced_at',
     ]) ||
     member.id !== memberId ||
     typeof member.name !== 'string' ||
@@ -98,7 +101,9 @@ function isValidMember(member, memberId) {
     !hasOnlyKeys(member.arc, ['name', 'progress']) ||
     typeof member.arc.name !== 'string' ||
     member.arc.name.length > 80 ||
-    !boundedNumber(member.arc.progress, 0, 100)
+    !boundedNumber(member.arc.progress, 0, 100) ||
+    (member.synced_at !== undefined &&
+      (!Number.isInteger(member.synced_at) || !boundedNumber(member.synced_at, 0, 10000000000)))
   ) {
     return false;
   }
@@ -121,7 +126,7 @@ function isValidParty(party) {
   if (
     !isRecord(party) ||
     !hasOnlyKeys(party, ['version', 'members']) ||
-    !Number.isInteger(party.version) ||
+    !Number.isSafeInteger(party.version) ||
     party.version < 0 ||
     !isRecord(party.members)
   ) {
@@ -161,8 +166,47 @@ function setActivePartyCode(code) {
   requireStorage().setItem(ACTIVE_PARTY_KEY, code);
 }
 
+function setRemoteParty(code, isRemote) {
+  if (!isPartyCode(code)) {
+    throw new Error('Party codes must contain six characters from the supported alphabet.');
+  }
+  const storage = requireStorage();
+  const key = `${REMOTE_PARTY_PREFIX}${code}`;
+  if (isRemote) {
+    storage.setItem(key, '1');
+  } else {
+    storage.removeItem(key);
+  }
+}
+
+function isRemoteParty(code) {
+  if (!isPartyCode(code)) {
+    return false;
+  }
+  const storage = getStorage();
+  return Boolean(storage && storage.getItem(`${REMOTE_PARTY_PREFIX}${code}`) === '1');
+}
+
 function clearActivePartyCode() {
   requireStorage().removeItem(ACTIVE_PARTY_KEY);
+}
+
+function readMemberId(code) {
+  if (!isPartyCode(code)) {
+    throw new Error('Party codes must contain six characters from the supported alphabet.');
+  }
+  const storage = getStorage();
+  if (!storage) {
+    return null;
+  }
+  const memberId = storage.getItem(`${MEMBER_ID_PREFIX}${code}`);
+  if (memberId === null) {
+    return null;
+  }
+  if (!isPartyCode(memberId)) {
+    throw new Error('The saved member ID is invalid.');
+  }
+  return memberId;
 }
 
 function getLocalParty(code) {
@@ -262,6 +306,53 @@ function getOrCreateMemberId(code, existingMemberIds = []) {
   } while (reservedIds.has(memberId));
   storage.setItem(key, memberId);
   return memberId;
+}
+
+function savePendingMember(code, memberId, member) {
+  if (!isPartyCode(code) || !isValidMember(member, memberId)) {
+    throw new Error('The pending party member data is invalid.');
+  }
+  requireStorage().setItem(
+    `${PENDING_MEMBER_PREFIX}${code}`,
+    JSON.stringify({ memberId, member })
+  );
+}
+
+function readPendingMember(code) {
+  if (!isPartyCode(code)) {
+    throw new Error('Party codes must contain six characters from the supported alphabet.');
+  }
+  const storage = getStorage();
+  if (!storage) {
+    return null;
+  }
+  const raw = storage.getItem(`${PENDING_MEMBER_PREFIX}${code}`);
+  if (raw === null) {
+    return null;
+  }
+
+  let pending;
+  try {
+    pending = JSON.parse(raw);
+  } catch (error) {
+    throw new Error(`The queued update for party ${code} is not valid JSON.`);
+  }
+  if (
+    !isRecord(pending) ||
+    !hasOnlyKeys(pending, ['memberId', 'member']) ||
+    !isValidMember(pending.member, pending.memberId) ||
+    pending.member.synced_at !== undefined
+  ) {
+    throw new Error(`The queued update for party ${code} has an invalid shape.`);
+  }
+  return pending;
+}
+
+function clearPendingMember(code) {
+  if (!isPartyCode(code)) {
+    throw new Error('Party codes must contain six characters from the supported alphabet.');
+  }
+  requireStorage().removeItem(`${PENDING_MEMBER_PREFIX}${code}`);
 }
 
 function createPublicMemberSnapshot(bundle, memberId, traitCatalog) {
@@ -402,8 +493,12 @@ function importPartySnapshot(value, replaceExisting = false) {
   const { code, party } = parsePartySnapshot(value);
   const storage = requireStorage();
   const partyKey = `${PARTY_PREFIX}${code}`;
+  const remoteKey = `${REMOTE_PARTY_PREFIX}${code}`;
+  const pendingKey = `${PENDING_MEMBER_PREFIX}${code}`;
   const oldParty = storage.getItem(partyKey);
   const oldActiveCode = storage.getItem(ACTIVE_PARTY_KEY);
+  const oldRemoteMarker = storage.getItem(remoteKey);
+  const oldPendingMember = storage.getItem(pendingKey);
 
   if (oldParty !== null && !replaceExisting) {
     throw new Error(`A local copy of party ${code} already exists.`);
@@ -412,6 +507,8 @@ function importPartySnapshot(value, replaceExisting = false) {
   try {
     storage.setItem(partyKey, JSON.stringify(party));
     storage.setItem(ACTIVE_PARTY_KEY, code);
+    storage.removeItem(remoteKey);
+    storage.removeItem(pendingKey);
   } catch (error) {
     const rollbackErrors = [];
     try {
@@ -424,10 +521,28 @@ function importPartySnapshot(value, replaceExisting = false) {
       rollbackErrors.push(rollbackError.message);
     }
     try {
+      if (oldPendingMember === null) {
+        storage.removeItem(pendingKey);
+      } else {
+        storage.setItem(pendingKey, oldPendingMember);
+      }
+    } catch (rollbackError) {
+      rollbackErrors.push(rollbackError.message);
+    }
+    try {
       if (oldActiveCode === null) {
         storage.removeItem(ACTIVE_PARTY_KEY);
       } else {
         storage.setItem(ACTIVE_PARTY_KEY, oldActiveCode);
+      }
+    } catch (rollbackError) {
+      rollbackErrors.push(rollbackError.message);
+    }
+    try {
+      if (oldRemoteMarker === null) {
+        storage.removeItem(remoteKey);
+      } else {
+        storage.setItem(remoteKey, oldRemoteMarker);
       }
     } catch (rollbackError) {
       rollbackErrors.push(rollbackError.message);
@@ -447,11 +562,19 @@ module.exports = {
   generateCode,
   getLocalParty,
   getOrCreateMemberId,
+  readMemberId,
+  readPendingMember,
+  isRemoteParty,
   importPartySnapshot,
   isPartyCode,
+  isValidParty,
+  isValidPartyMember: isValidMember,
   listLocalPartyCodes,
   parsePartySnapshot,
   readActivePartyCode,
+  savePendingMember,
   saveLocalParty,
   setActivePartyCode,
+  setRemoteParty,
+  clearPendingMember,
 };
