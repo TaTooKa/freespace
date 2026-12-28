@@ -53,6 +53,9 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
 
     let tempChallenges = [...challenges];
     tempChallenges[index][key] = value;
+    if (key === 'progress') {
+      tempChallenges[index].lastProgressedAt = Date.now();
+    }
     setChallenges(tempChallenges);
 
     if ( target.name === "state" ) {
@@ -373,6 +376,16 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
               <option value="failed" selected={challenge['state']==="failed"} style={{fontFamily: "sans-serif"}}>FAILED</option>
             </select>
           </div>
+
+          <label className="crew-challenge-toggle">
+            <input
+              type="checkbox"
+              name="crew"
+              checked={challenge.crew === true}
+              onChange={handleChange}
+            />
+            CREW
+          </label>
 
         </div>
 

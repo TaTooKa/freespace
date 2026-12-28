@@ -1,10 +1,11 @@
 import React from 'react';
+import { traitAnchorForTitle } from '/src/lib/traitAnchor';
 
 const Trait = (props) => {
 
   const traitId = props.type+props.name;
   const value = props.inputs[traitId];
-  const anchorName = encodeURIComponent(props.title).replace('%20','-').toLowerCase();
+  const anchorName = traitAnchorForTitle(props.title);
 
   const baseClasses = value === true ? "trait active" : "trait inactive";
   const classes = baseClasses + " " + props.type;

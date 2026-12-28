@@ -25,6 +25,8 @@ function Challenges() {
         "indent": 0,
         "minimized": false,
         "characterArc": false,
+        "crew": false,
+        "lastProgressedAt": 0,
       }
   }
 

@@ -136,6 +136,8 @@ function createChallenge(overrides = {}) {
     indent: 0,
     minimized: false,
     characterArc: false,
+    crew: false,
+    lastProgressedAt: 0,
     ...overrides,
   };
 }
@@ -186,6 +188,16 @@ function isValidChallenge(challenge) {
     return false;
   }
   if (challenge.characterArc !== undefined && typeof challenge.characterArc !== 'boolean') {
+    return false;
+  }
+  if (challenge.crew !== undefined && typeof challenge.crew !== 'boolean') {
+    return false;
+  }
+  if (
+    challenge.lastProgressedAt !== undefined &&
+    (typeof challenge.lastProgressedAt !== 'number' ||
+      !Number.isFinite(challenge.lastProgressedAt))
+  ) {
     return false;
   }
 

@@ -1,0 +1,309 @@
+.party-page {
+  color: #d7e5ed;
+}
+
+.party-local-notice {
+  border-left: 3px solid #0ca4ff;
+  margin: 0 0 1.5rem;
+  padding: 0.8rem 1rem;
+  background: #10161d;
+}
+
+.party-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.party-actions button,
+.party-actions a {
+  border: 1px solid #0ca4ff;
+  border-radius: 4px;
+  background: #10161d;
+  color: #65c6ff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.65rem 0.9rem;
+  text-decoration: none;
+}
+
+.party-actions button:hover,
+.party-actions a:hover {
+  background: #0ca4ff22;
+  color: #fff;
+}
+
+.party-snapshot-section {
+  margin: 1.5rem 0;
+}
+
+.party-snapshot-button {
+  border: 1px solid #0ca4ff;
+  border-radius: 4px;
+  background: #10161d;
+  color: #65c6ff;
+  cursor: pointer;
+  display: block;
+  font: inherit;
+  font-weight: 700;
+  margin: 0.5rem 0 1.25rem;
+  max-width: 100%;
+  padding: 0.65rem 0.9rem;
+}
+
+.party-snapshot-button:hover {
+  background: #0ca4ff22;
+  color: #fff;
+}
+
+.party-error {
+  color: #ff6bb8;
+  font-weight: 700;
+}
+
+.party-switcher {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.party-switcher select {
+  background: #10161d;
+  border: 1px solid #0ca4ff;
+  color: #d7e5ed;
+  font: inherit;
+  padding: 0.45rem;
+}
+
+.party-switcher button {
+  background: #10161d;
+  border: 1px solid #0ca4ff;
+  border-radius: 4px;
+  color: #65c6ff;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+  padding: 0.45rem 0.7rem;
+}
+
+.party-header {
+  align-items: center;
+  border-bottom: 1px solid #0ca4ff66;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  justify-content: space-between;
+  margin: 1.5rem 0;
+  padding-bottom: 0.75rem;
+}
+
+.party-header h2 {
+  margin: 0;
+}
+
+.party-code {
+  color: #65c6ff;
+  font-family: monospace;
+  font-size: 1.1rem;
+  letter-spacing: 0.14em;
+}
+
+.party-code-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.party-code-actions button {
+  background: #10161d;
+  border: 1px solid #0ca4ff;
+  border-radius: 4px;
+  color: #65c6ff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.75rem;
+  padding: 0.3rem 0.5rem;
+}
+
+.party-members {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+}
+
+.party-member-card {
+  background: #10161d;
+  border: 1px solid #0ca4ff55;
+  border-radius: 6px;
+  box-shadow: inset 0 0 10px #0ca4ff12;
+  min-width: 0;
+  padding: 1rem;
+}
+
+.party-member-header {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  justify-content: space-between;
+}
+
+.party-member-header h2 {
+  color: #65c6ff;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.party-member-xp {
+  color: #b7c5ce;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.party-member-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0.8rem 0 0;
+}
+
+.party-member-stats div {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.2rem 0.5rem 0.2rem 0;
+}
+
+.party-member-stats dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.party-member-stats dd {
+  margin: 0;
+}
+
+.party-member-state {
+  color: #65c6ff;
+  font-weight: 700;
+  margin: 0.8rem 0;
+}
+
+.party-member-state.is-bad-spot,
+.party-track .is-empty {
+  color: #ff4d9d;
+}
+
+.party-member-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.party-track {
+  align-items: center;
+  border: 1px solid #ffffff24;
+  border-radius: 4px;
+  display: flex;
+  flex: 1 1 115px;
+  font-size: 0.8rem;
+  justify-content: space-between;
+  padding: 0.45rem;
+}
+
+.party-member-arc {
+  margin: 0.8rem 0;
+}
+
+.party-member-traits {
+  line-height: 1.7;
+}
+
+.party-member-traits a {
+  color: #65c6ff;
+}
+
+.party-member-challenges {
+  border-top: 1px solid #ffffff24;
+  margin-top: 0.9rem;
+  padding-top: 0.7rem;
+}
+
+.party-member-challenges summary {
+  color: #65c6ff;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.party-challenge-card {
+  border-left: 2px solid #0ca4ff;
+  margin-top: 0.7rem;
+  padding: 0.3rem 0 0.3rem 0.7rem;
+}
+
+.party-challenge-card.state-fulfilled {
+  border-color: #69d6a5;
+}
+
+.party-challenge-card.state-failed {
+  border-color: #ff4d9d;
+}
+
+.party-challenge-heading,
+.party-challenge-meta {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  justify-content: space-between;
+}
+
+.party-challenge-heading strong {
+  overflow-wrap: anywhere;
+}
+
+.party-challenge-heading span,
+.party-challenge-meta {
+  font-size: 0.75rem;
+}
+
+.party-challenge-progress {
+  background: #ffffff19;
+  height: 4px;
+  margin: 0.4rem 0;
+}
+
+.party-challenge-progress span {
+  background: #0ca4ff;
+  display: block;
+  height: 100%;
+}
+
+.party-crew-flag {
+  color: #ff79bf;
+  font-weight: 700;
+}
+
+.party-ship {
+  border-top: 1px solid #0ca4ff66;
+  margin-top: 2rem;
+  padding-top: 0.5rem;
+}
+
+.party-ship ul {
+  padding-left: 1.3rem;
+}
+
+.party-ship a {
+  color: #65c6ff;
+}
+
+@media (max-width: 480px) {
+  .party-member-stats {
+    grid-template-columns: 1fr;
+  }
+}

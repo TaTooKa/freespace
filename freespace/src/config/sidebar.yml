@@ -6,6 +6,8 @@
   link: '/character-traits'
 - label: 'Challenges'
   link: '/challenges'
+- label: 'Party'
+  link: '/party'
 - label: Prompts
   items:
     - label: 'Prompt List'

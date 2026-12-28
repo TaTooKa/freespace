@@ -43,6 +43,8 @@ test('missing character data uses defaults and challenge collections use arrays'
       indent: 0,
       minimized: false,
       characterArc: false,
+      crew: false,
+      lastProgressedAt: 0,
     },
   ]);
   assert.deepEqual(storage.loadArchivedChallenges(), []);
