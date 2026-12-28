@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Layout from '@rocketseat/gatsby-theme-docs/src/components/Layout';
 import Seo from '@rocketseat/gatsby-theme-docs/src/components/SEO';
 import PartyMemberCard from '/src/@rocketseat/gatsby-theme-docs/components/PartyMemberCard';
+import { partyStyleMembers } from '/src/lib/partyStyleFixtures';
 import {
   getStorageErrors,
   loadCharacterBundle,
@@ -40,6 +41,7 @@ function PartyPage() {
   const [joinCode, setJoinCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [syncWarning, setSyncWarning] = useState('');
+  const [showStylePreview, setShowStylePreview] = useState(false);
   const autoJoinStarted = useRef(false);
 
   function makeCurrentMember(memberId) {
@@ -80,6 +82,13 @@ function PartyPage() {
 
   useEffect(() => {
     refreshParty();
+  }, []);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'development') {
+      const params = new URLSearchParams(window.location.search);
+      setShowStylePreview(params.get('stylePreview') === '1');
+    }
   }, []);
 
   useEffect(() => {
@@ -344,17 +353,25 @@ function PartyPage() {
       });
     });
   }
+  const stylePreviewMembers = showStylePreview
+    ? partyStyleMembers.map((member) => ({
+        ...member,
+        synced_at: Math.floor(Date.now() / 1000),
+      }))
+    : [];
 
   return (
     <Layout title="PARTY">
       <Seo title="Party" />
       <div className="party-page">
-        <p>Use this section to create an online party (or join an existing one via code) and sync with other players to share a view of their Characters, Challenges and shared Spaceship Modules.</p>
-        <p className="party-notice">
-          {code
-            ? 'Online party sync is active. Character changes are shared after a short debounce; polling pauses while this tab is hidden.'
-            : 'Create an online party or join with an invitation code. You will need an invitation code to rejoin after leaving.'}
-        </p>
+        <p>Use this section to create an <b>ONLINE PARTY</b> (or join an existing one via code) and sync with other players to share a view of their <b>Characters</b>, <b>Challenges</b> and <i>shared Spaceship Modules</i>.</p>
+        <blockquote>
+          <p className="party-notice">
+            {code
+              ? 'Online party sync is active. Character changes are shared after a short debounce; polling pauses while this tab is hidden.'
+              : 'Create an online party or join with an invitation code. You will need an invitation code to rejoin after leaving.'}
+          </p>
+        </blockquote>
 
         {error && <p className="party-error" role="alert">{error}</p>}
         {syncWarning && (
@@ -375,7 +392,7 @@ function PartyPage() {
                   joinOnlineParty();
                 }}
               >
-                <label htmlFor="party-join-code">Join with code:</label>
+                <label htmlFor="party-join-code">Or join with code:</label>
                 <input
                   id="party-join-code"
                   value={joinCode}
@@ -455,6 +472,22 @@ function PartyPage() {
               </section>
             )}
           </>
+        )}
+
+        {process.env.NODE_ENV === 'development' && showStylePreview && (
+          <section aria-label="Local party card style preview">
+            <h2>LOCAL STYLE PREVIEW</h2>
+            <p>Mock data only; nothing is sent to the party API.</p>
+            <div className="party-members">
+              {stylePreviewMembers.map((member) => (
+                <PartyMemberCard
+                  member={member}
+                  isRemote
+                  key={member.id}
+                />
+              ))}
+            </div>
+          </section>
         )}
       </div>
     </Layout>
