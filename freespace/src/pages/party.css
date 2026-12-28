@@ -202,6 +202,9 @@
   margin-left: auto;
   text-align: right;
   white-space: nowrap;
+  background: #060b15;
+  padding: 5px 10px;
+  border-radius: 5px;
 }
 
 .party-member-state-label {
@@ -215,8 +218,7 @@
   width: 1px;
 }
 
-.party-member-state.is-bad-spot,
-.party-track .is-empty {
+.party-member-state.is-bad-spot {
   color: #ff4d9d;
 }
 
@@ -224,6 +226,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+  margin: 5px 0 0 0;
 }
 
 .party-track {
@@ -237,8 +240,41 @@
   padding: 0.45rem;
 }
 
+.party-track-value {
+  color: #2f7ce5ff;
+}
+
+.party-track-value.stat-level-0 {
+  filter: hue-rotate(130deg) contrast(150%) brightness(150%);
+}
+
+.party-track-value.stat-level-1 {
+  filter: hue-rotate(160deg) contrast(150%) brightness(150%);
+}
+
+.party-track-value.stat-level-2 {
+  filter: hue-rotate(190deg) contrast(150%) brightness(150%);
+}
+
+.party-track-value.stat-level-3 {
+  filter: hue-rotate(210deg) contrast(150%) brightness(150%);
+}
+
+.party-track-value.stat-level-4 {
+  filter: hue-rotate(300deg) contrast(150%) brightness(150%);
+}
+
+.party-track-value.stat-level-5 {
+  filter: hue-rotate(0deg) contrast(150%) brightness(150%);
+}
+
 .party-member-arc {
   margin: 0.8rem 0;
+  text-align: center;
+  font-weight: bold;
+  font-size: .8em;
+  background: #060b15;
+  border-radius: 3px;
 }
 
 .party-member-traits {
@@ -262,9 +298,12 @@
 }
 
 .party-challenge-card {
-  border-left: 2px solid #0ca4ff;
+  border: 1px solid #585d66ff;
+  box-shadow: inset 0 0 5px #585d66ff;
+  background: #242d39ff;
+  border-radius: 5px 15px 5px 5px;
   margin-top: 0.7rem;
-  padding: 0.3rem 0 0.3rem 0.7rem;
+  padding: 0.3rem 0.7rem;
 }
 
 .party-challenge-card.state-fulfilled {

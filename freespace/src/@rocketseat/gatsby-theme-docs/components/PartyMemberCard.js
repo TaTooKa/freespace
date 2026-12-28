@@ -65,7 +65,7 @@ const PartyMemberCard = ({ member, isRemote }) => {
         {tracks.map(([label, key]) => (
           <div className="party-track" key={key}>
             <span>{label}</span>
-            <strong className={member[key] === 0 ? 'is-empty' : ''}>
+            <strong className={`party-track-value stat-level-${member[key]}`}>
               {member[key]} / 5
             </strong>
           </div>
