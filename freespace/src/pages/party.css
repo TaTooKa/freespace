@@ -2,15 +2,11 @@
   color: #d7e5ed;
 }
 
-.party-local-notice {
+.party-notice {
   border-left: 3px solid #0ca4ff;
   margin: 0 0 1.5rem;
   padding: 0.8rem 1rem;
   background: #10161d;
-}
-
-.party-local-notice.is-online {
-  border-left-color: #69d6a5;
 }
 
 .party-join-form {
@@ -56,59 +52,9 @@
   color: #fff;
 }
 
-.party-snapshot-section {
-  margin: 1.5rem 0;
-}
-
-.party-snapshot-button {
-  border: 1px solid #0ca4ff;
-  border-radius: 4px;
-  background: #10161d;
-  color: #65c6ff;
-  cursor: pointer;
-  display: block;
-  font: inherit;
-  font-weight: 700;
-  margin: 0.5rem 0 1.25rem;
-  max-width: 100%;
-  padding: 0.65rem 0.9rem;
-}
-
-.party-snapshot-button:hover {
-  background: #0ca4ff22;
-  color: #fff;
-}
-
 .party-error {
   color: #ff6bb8;
   font-weight: 700;
-}
-
-.party-switcher {
-  align-items: center;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0;
-}
-
-.party-switcher select {
-  background: #10161d;
-  border: 1px solid #0ca4ff;
-  color: #d7e5ed;
-  font: inherit;
-  padding: 0.45rem;
-}
-
-.party-switcher button {
-  background: #10161d;
-  border: 1px solid #0ca4ff;
-  border-radius: 4px;
-  color: #65c6ff;
-  cursor: pointer;
-  font: inherit;
-  font-weight: 700;
-  padding: 0.45rem 0.7rem;
 }
 
 .party-header {

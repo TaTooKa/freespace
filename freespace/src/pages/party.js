@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Link } from 'gatsby';
 import Layout from '@rocketseat/gatsby-theme-docs/src/components/Layout';
 import Seo from '@rocketseat/gatsby-theme-docs/src/components/SEO';
 import PartyMemberCard from '/src/@rocketseat/gatsby-theme-docs/components/PartyMemberCard';
@@ -7,23 +6,18 @@ import {
   getStorageErrors,
   loadCharacterBundle,
 } from '/src/lib/characterStorage';
-import { demoParty } from '/src/lib/partyFixtures';
 import {
   clearActivePartyCode,
-  clearPendingMember,
   createPublicMemberSnapshot,
   generateCode,
   getLocalParty,
   getOrCreateMemberId,
   isPartyCode,
   isRemoteParty,
-  listLocalPartyCodes,
   readMemberId,
   readPendingMember,
   readActivePartyCode,
   saveLocalParty,
-  setActivePartyCode,
-  setRemoteParty,
 } from '/src/lib/partyStorage';
 import { getParty } from '/src/lib/partyApi';
 import {
@@ -40,12 +34,9 @@ import './party.css';
 function PartyPage() {
   const [code, setCode] = useState(null);
   const [party, setParty] = useState(null);
-  const [savedCodes, setSavedCodes] = useState([]);
-  const [selectedCode, setSelectedCode] = useState('');
   const [error, setError] = useState('');
   const [codeVisible, setCodeVisible] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
-  const [remote, setRemote] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [syncWarning, setSyncWarning] = useState('');
@@ -64,20 +55,20 @@ function PartyPage() {
 
   function refreshParty() {
     try {
-      const localCodes = listLocalPartyCodes();
       const activeCode = readActivePartyCode();
-      if (activeCode !== code) {
+      const activeRemoteCode =
+        activeCode && isRemoteParty(activeCode) ? activeCode : null;
+      if (activeCode && !activeRemoteCode) {
+        clearActivePartyCode();
+      }
+      if (activeRemoteCode !== code) {
         setCodeVisible(false);
         setCopyStatus('');
       }
-      setSavedCodes(localCodes);
-      setSelectedCode(activeCode || localCodes[0] || '');
-      setCode(activeCode);
-      setParty(activeCode ? getLocalParty(activeCode) : null);
-      const activeIsRemote = Boolean(activeCode && isRemoteParty(activeCode));
-      setRemote(activeIsRemote);
+      setCode(activeRemoteCode);
+      setParty(activeRemoteCode ? getLocalParty(activeRemoteCode) : null);
       setSyncWarning(
-        activeIsRemote && readPendingMember(activeCode)
+        activeRemoteCode && readPendingMember(activeRemoteCode)
           ? 'Changes are queued and will retry during the next party sync.'
           : ''
       );
@@ -92,7 +83,18 @@ function PartyPage() {
   }, []);
 
   useEffect(() => {
-    if (!code || !remote) {
+    function onPartySelectionChange(event) {
+      if (event.key === 'fs.party.active') {
+        refreshParty();
+      }
+    }
+
+    window.addEventListener('storage', onPartySelectionChange);
+    return () => window.removeEventListener('storage', onPartySelectionChange);
+  }, [code]);
+
+  useEffect(() => {
+    if (!code) {
       return undefined;
     }
 
@@ -105,6 +107,12 @@ function PartyPage() {
         pollInFlight ||
         partyMissing
       ) {
+        return;
+      }
+      if (readActivePartyCode() !== code) {
+        if (!disposed) {
+          refreshParty();
+        }
         return;
       }
       pollInFlight = true;
@@ -152,7 +160,7 @@ function PartyPage() {
       disposed = true;
       window.clearInterval(interval);
     };
-  }, [code, remote]);
+  }, [code]);
 
   useEffect(() => {
     function onSyncStatus(event) {
@@ -171,12 +179,12 @@ function PartyPage() {
     setBusy(true);
     setError('');
     try {
-      const localCodes = new Set(listLocalPartyCodes());
+      const activeCode = readActivePartyCode();
+      if (activeCode && isRemoteParty(activeCode)) {
+        throw new Error('Leave your current party before creating another one.');
+      }
       for (let attempt = 0; attempt < 3; attempt += 1) {
-        let newCode;
-        do {
-          newCode = generateCode();
-        } while (localCodes.has(newCode));
+        const newCode = generateCode();
         const memberId = getOrCreateMemberId(newCode);
         const member = makeCurrentMember(memberId);
         try {
@@ -207,6 +215,14 @@ function PartyPage() {
     setBusy(true);
     setError('');
     try {
+      const activeCode = readActivePartyCode();
+      if (activeCode && isRemoteParty(activeCode)) {
+        if (activeCode === normalizedCode) {
+          refreshParty();
+          return;
+        }
+        throw new Error('Leave your current party before joining another one.');
+      }
       const remoteParty = await getParty(normalizedCode);
       if (!remoteParty) {
         throw new Error(`Party ${normalizedCode} does not exist or has expired.`);
@@ -236,39 +252,13 @@ function PartyPage() {
     }
   }
 
-  function startLocalParty() {
-    try {
-      const savedCodeSet = new Set(listLocalPartyCodes());
-      let newCode;
-      do {
-        newCode = generateCode();
-      } while (savedCodeSet.has(newCode));
-      const memberId = getOrCreateMemberId(newCode);
-      const member = makeCurrentMember(memberId);
-      saveLocalParty(newCode, { version: 0, members: { [memberId]: member } });
-      setRemoteParty(newCode, false);
-      setActivePartyCode(newCode);
-      refreshParty();
-    } catch (actionError) {
-      setError(actionError.message);
-    }
-  }
-
-  function loadExampleParty() {
-    try {
-      saveLocalParty('DEMA42', demoParty);
-      clearPendingMember('DEMA42');
-      setRemoteParty('DEMA42', false);
-      setActivePartyCode('DEMA42');
-      refreshParty();
-    } catch (actionError) {
-      setError(actionError.message);
-    }
-  }
-
   async function addOrUpdateMyCharacter() {
     setBusy(true);
     try {
+      if (readActivePartyCode() !== code || !isRemoteParty(code)) {
+        refreshParty();
+        throw new Error('You are no longer in this party on this device. Join again with an invitation code.');
+      }
       const currentParty = getLocalParty(code);
       if (!currentParty) {
         throw new Error('The active local party could not be found.');
@@ -277,22 +267,14 @@ function PartyPage() {
         readMemberId(code) ||
         getOrCreateMemberId(code, Object.keys(currentParty.members));
       const member = makeCurrentMember(memberId);
-      if (remote) {
-        const result = await publishMember(code, memberId, member, currentParty);
-        setParty(result.party || currentParty);
-        setSyncWarning(
-          result.pending
-            ? 'Changes are queued and will retry during the next party sync.'
-            : ''
-        );
-        setError('');
-        return;
-      }
-      saveLocalParty(code, {
-        ...currentParty,
-        members: { ...currentParty.members, [memberId]: member },
-      });
-      refreshParty();
+      const result = await publishMember(code, memberId, member, currentParty);
+      setParty(result.party || currentParty);
+      setSyncWarning(
+        result.pending
+          ? 'Changes are queued and will retry during the next party sync.'
+          : ''
+      );
+      setError('');
     } catch (actionError) {
       setError(actionError.message);
     } finally {
@@ -300,26 +282,9 @@ function PartyPage() {
     }
   }
 
-  function leaveLocalParty() {
-    if (!window.confirm('Stop viewing this local party? Its saved snapshot will remain on this device.')) {
-      return;
-    }
-    try {
-      clearActivePartyCode();
-      setCode(null);
-      setParty(null);
-      setRemote(false);
-      setCodeVisible(false);
-      setCopyStatus('');
-      setError('');
-    } catch (actionError) {
-      setError(actionError.message);
-    }
-  }
-
   async function leaveOnlineParty() {
     if (!window.confirm(
-      'Leave this online party? Your member card will be removed. The local snapshot will remain on this device.'
+      'Leave this online party? Your member card and local party data will be removed. You will need an invitation code to rejoin.'
     )) {
       return;
     }
@@ -333,7 +298,6 @@ function PartyPage() {
       await leaveRemoteParty(code, memberId, party);
       setCode(null);
       setParty(null);
-      setRemote(false);
       setCodeVisible(false);
       setCopyStatus('');
       setSyncWarning('');
@@ -355,19 +319,6 @@ function PartyPage() {
       setError('');
     } catch (copyError) {
       setError(`Could not copy the party code: ${copyError.message}`);
-    }
-  }
-
-  function openSavedParty() {
-    try {
-      const savedParty = getLocalParty(selectedCode);
-      if (!savedParty) {
-        throw new Error(`No local snapshot exists for ${selectedCode}.`);
-      }
-      setActivePartyCode(selectedCode);
-      refreshParty();
-    } catch (actionError) {
-      setError(actionError.message);
     }
   }
 
@@ -398,10 +349,10 @@ function PartyPage() {
     <Layout title="PARTY">
       <Seo title="Party" />
       <div className="party-page">
-        <p className={`party-local-notice ${remote ? 'is-online' : ''}`}>
-          {remote
+        <p className="party-notice">
+          {code
             ? 'Online party sync is active. Character changes are shared after a short debounce; polling pauses while this tab is hidden.'
-            : 'This party is a local snapshot on this browser. Create or join an online party to share it across devices.'}
+            : 'Create an online party or join with an invitation code. You will need an invitation code to rejoin after leaving.'}
         </p>
 
         {error && <p className="party-error" role="alert">{error}</p>}
@@ -409,25 +360,9 @@ function PartyPage() {
           <p className="party-error" role="status">{syncWarning}</p>
         )}
 
-        {savedCodes.length > 0 && (
-          <div className="party-switcher">
-            <label htmlFor="saved-party-code">Open saved party:</label>
-            <select
-              id="saved-party-code"
-              value={selectedCode}
-              onChange={(event) => setSelectedCode(event.target.value)}
-            >
-              {savedCodes.map((savedCode) => (
-                <option key={savedCode} value={savedCode}>{savedCode}</option>
-              ))}
-            </select>
-            <button onClick={openSavedParty}>OPEN PARTY</button>
-          </div>
-        )}
-
-        {!code || !party ? (
+        {!code ? (
           <section aria-label="Party setup">
-            <h2>No party selected</h2>
+            <h2>No online party selected</h2>
             <div className="party-actions">
               <button onClick={createOnlineParty} disabled={busy}>
                 {busy ? 'WORKING...' : 'CREATE ONLINE PARTY'}
@@ -451,16 +386,13 @@ function PartyPage() {
                   JOIN PARTY
                 </button>
               </form>
-              <button onClick={startLocalParty}>CREATE LOCAL PREVIEW</button>
-              <button onClick={loadExampleParty}>LOAD EXAMPLE PARTY</button>
-              <Link to="/meta/import-export#party-snapshots">IMPORT A SNAPSHOT</Link>
             </div>
           </section>
         ) : (
           <>
             <header className="party-header">
               <div>
-                <h2>{remote ? 'ONLINE PARTY' : 'LOCAL PARTY'}</h2>
+                <h2>ONLINE PARTY</h2>
                 <div className="party-code-actions">
                   <span>
                     Code:{' '}
@@ -479,51 +411,48 @@ function PartyPage() {
                 </div>
               </div>
               <div className="party-actions">
-                <Link to="/meta/import-export#party-snapshots">IMPORT / EXPORT</Link>
                 <button onClick={addOrUpdateMyCharacter} disabled={busy}>
                   ADD / UPDATE MY CHARACTER
                 </button>
-                {remote ? (
-                  <button onClick={leaveOnlineParty} disabled={busy}>
-                    LEAVE PARTY
-                  </button>
-                ) : (
-                  <button onClick={leaveLocalParty}>LEAVE LOCAL PARTY</button>
-                )}
+                <button onClick={leaveOnlineParty} disabled={busy}>
+                  LEAVE PARTY
+                </button>
               </div>
             </header>
 
-            {Object.keys(party.members).length ? (
+            {party && Object.keys(party.members).length ? (
               <section className="party-members" aria-label="Party members">
                 {Object.values(party.members).map((member) => (
                   <PartyMemberCard
                     member={member}
-                    isRemote={remote}
+                    isRemote
                     key={member.id}
                   />
                 ))}
               </section>
             ) : (
-              <p>This party snapshot has no members yet.</p>
+              <p>{party ? 'This party has no members yet.' : 'Loading party data...'}</p>
             )}
 
-            <section className="party-ship">
-              <h2>SPACESHIP</h2>
-              {shipModules.size ? (
-                <ul>
-                  {Array.from(shipModules.entries()).map(([module, owners]) => (
-                    <li key={module}>
-                      <a href={`/character-traits#${traitAnchorForTitle(module)}`}>
-                        {module}
-                      </a>{' '}
-                      — paid by {owners.join(', ')}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p>No vehicle modules in this party snapshot.</p>
-              )}
-            </section>
+            {party && (
+              <section className="party-ship">
+                <h2>SPACESHIP</h2>
+                {shipModules.size ? (
+                  <ul>
+                    {Array.from(shipModules.entries()).map(([module, owners]) => (
+                      <li key={module}>
+                        <a href={`/character-traits#${traitAnchorForTitle(module)}`}>
+                          {module}
+                        </a>{' '}
+                        — paid by {owners.join(', ')}
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p>No vehicle modules in this party.</p>
+                )}
+              </section>
+            )}
           </>
         )}
       </div>

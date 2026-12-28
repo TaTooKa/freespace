@@ -2,16 +2,19 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const {
+  clearLocalParty,
+  clearPendingMember,
   createPublicMemberSnapshot,
-  exportPartySnapshot,
   getLocalParty,
-  importPartySnapshot,
+  isValidParty,
   isRemoteParty,
-  listLocalPartyCodes,
-  parsePartySnapshot,
+  readActivePartyCode,
+  readMemberId,
   readPendingMember,
   savePendingMember,
   saveLocalParty,
+  getOrCreateMemberId,
+  setActivePartyCode,
   setRemoteParty,
 } = require('./partyStorage');
 
@@ -150,22 +153,36 @@ test('public snapshot contains bounded character data but excludes private notes
   assert.equal(JSON.stringify(snapshot).includes('private equipment and notes'), false);
 });
 
-test('party snapshots validate and import/export round-trip using a code-keyed local copy', () => {
+test('remote party cache tracks the active party', () => {
   const localStorage = createLocalStorage();
   global.window = { localStorage };
 
-  const exported = exportPartySnapshot('DEMA42', party);
-  assert.deepEqual(parsePartySnapshot(exported), {
-    code: 'DEMA42',
-    party,
-  });
-  assert.equal(importPartySnapshot(exported), 'DEMA42');
-  assert.deepEqual(getLocalParty('DEMA42'), party);
-  assert.deepEqual(listLocalPartyCodes(), ['DEMA42']);
+  saveLocalParty('DEMA42', party);
+  setRemoteParty('DEMA42', true);
+  setActivePartyCode('DEMA42');
 
-  assert.throws(() => importPartySnapshot(exported), /already exists/i);
-  assert.equal(importPartySnapshot(exported, true), 'DEMA42');
-  assert.equal(localStorage.getItem('fs.party.active'), 'DEMA42');
+  assert.deepEqual(getLocalParty('DEMA42'), party);
+  assert.equal(readActivePartyCode(), 'DEMA42');
+  assert.equal(isRemoteParty('DEMA42'), true);
+});
+
+test('clearing a party removes its cache, member ID, pending update, and active selection', () => {
+  const localStorage = createLocalStorage();
+  global.window = { localStorage, crypto: { getRandomValues: (bytes) => bytes.fill(1) } };
+
+  saveLocalParty('DEMA42', party);
+  setRemoteParty('DEMA42', true);
+  setActivePartyCode('DEMA42');
+  getOrCreateMemberId('DEMA42');
+  savePendingMember('DEMA42', 'MARA2X', party.members.MARA2X);
+
+  clearLocalParty('DEMA42');
+
+  assert.equal(getLocalParty('DEMA42'), null);
+  assert.equal(readMemberId('DEMA42'), null);
+  assert.equal(readPendingMember('DEMA42'), null);
+  assert.equal(readActivePartyCode(), null);
+  assert.equal(isRemoteParty('DEMA42'), false);
 });
 
 test('invalid party data is rejected without touching local storage', () => {
@@ -174,32 +191,23 @@ test('invalid party data is rejected without touching local storage', () => {
 
   assert.throws(() => saveLocalParty('INVALID', party), /party codes/i);
   assert.throws(
-    () => importPartySnapshot({ code: 'DEMA42', version: 0, members: { MARA2X: {} } }),
-    /valid party snapshot/i
+    () => saveLocalParty('DEMA42', { version: 0, members: { MARA2X: {} } }),
+    /party data is invalid/i
   );
   assert.equal(localStorage.getItem('fs.party.DEMA42'), null);
 });
 
-test('imported party members cannot retain private or unrecognized fields', () => {
-  const snapshot = exportPartySnapshot('DEMA42', party);
-  snapshot.members.MARA2X.notes = 'should not be stored in public snapshots';
+test('cached party members cannot retain private or unrecognized fields', () => {
+  const withNotes = JSON.parse(JSON.stringify(party));
+  withNotes.members.MARA2X.notes = 'private';
+  assert.equal(isValidParty(withNotes), false);
 
-  assert.throws(() => parsePartySnapshot(snapshot), /valid party snapshot/i);
-
-  const privateStat = exportPartySnapshot('DEMA42', party);
+  const privateStat = JSON.parse(JSON.stringify(party));
   privateStat.members.MARA2X.stats.notes = 'private';
-  assert.throws(() => parsePartySnapshot(privateStat), /valid party snapshot/i);
+  assert.equal(isValidParty(privateStat), false);
 });
 
-test('import can replace a corrupt same-code snapshot after explicit confirmation', () => {
-  const localStorage = createLocalStorage({ 'fs.party.DEMA42': '{bad json' });
-  global.window = { localStorage };
-
-  assert.equal(importPartySnapshot(exportPartySnapshot('DEMA42', party), true), 'DEMA42');
-  assert.deepEqual(getLocalParty('DEMA42'), party);
-});
-
-test('remote member timestamps validate and local imports clear remote retry state', () => {
+test('remote member timestamps and pending updates are validated', () => {
   const localStorage = createLocalStorage();
   global.window = { localStorage };
   const remoteParty = JSON.parse(JSON.stringify(party));
@@ -211,9 +219,8 @@ test('remote member timestamps validate and local imports clear remote retry sta
   savePendingMember('DEMA42', 'MARA2X', pendingMember);
   assert.equal(readPendingMember('DEMA42').memberId, 'MARA2X');
   setRemoteParty('DEMA42', true);
-  importPartySnapshot(exportPartySnapshot('DEMA42', party), true);
-
-  assert.equal(isRemoteParty('DEMA42'), false);
+  assert.equal(isRemoteParty('DEMA42'), true);
+  clearPendingMember('DEMA42');
   assert.equal(readPendingMember('DEMA42'), null);
 });
 
@@ -240,7 +247,7 @@ test('a fully populated six-member snapshot stays within the planned size bound'
     fullParty.members[memberId] = member;
   });
 
-  const serialized = JSON.stringify(exportPartySnapshot('DEMA42', fullParty));
+  const serialized = JSON.stringify(fullParty);
   assert.equal(Object.keys(fullParty.members).length, 6);
   assert.equal(
     Object.values(fullParty.members).reduce(

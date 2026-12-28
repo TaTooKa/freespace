@@ -36,6 +36,9 @@ function encodeStoredParty(party) {
     delete member.synced_at;
     members[memberId] = { snapshot: JSON.stringify(member), synced_at };
   });
+  if (Object.keys(members).length === 0) {
+    members.__empty = true;
+  }
   return JSON.stringify({ version: party.version, members });
 }
 
@@ -43,6 +46,9 @@ function decodeStoredParty(raw) {
   const stored = JSON.parse(raw);
   const members = {};
   Object.keys(stored.members).forEach((memberId) => {
+    if (memberId === '__empty' && stored.members[memberId] === true) {
+      return;
+    }
     const slot = stored.members[memberId];
     members[memberId] = {
       ...JSON.parse(slot.snapshot),
@@ -249,6 +255,30 @@ test('leave removes only the requested member slot', async () => {
   });
   assert.equal(left.statusCode, 200);
   assert.deepEqual(Object.keys(left.body.party.members), ['SERA5K']);
+
+  const lastLeft = await request(handler, 'POST', '/api/party', {
+    action: 'leave',
+    code: 'DEMA42',
+    memberId: 'SERA5K',
+    version: 3,
+  });
+  assert.equal(lastLeft.statusCode, 200);
+  assert.deepEqual(lastLeft.body.party.members, {});
+  const emptyParty = await request(handler, 'GET', '/api/party?code=DEMA42');
+  assert.equal(emptyParty.statusCode, 200);
+  assert.deepEqual(emptyParty.body.party.members, {});
+});
+
+test('empty arrays from previously stored Lua member maps remain readable', async () => {
+  const redis = createRedis();
+  redis.values.set(
+    'freespace:party:DEMA42',
+    JSON.stringify({ version: 5, members: [] })
+  );
+  const handler = createHandler(() => redis);
+  const response = await request(handler, 'GET', '/api/party?code=DEMA42');
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.body.party, { version: 5, members: {} });
 });
 
 test('invalid input, unsupported methods, and Redis failures are explicit', async () => {

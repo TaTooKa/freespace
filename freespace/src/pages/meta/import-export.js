@@ -7,15 +7,6 @@ import {
     loadCharacterBundle,
     saveCharacterBundle,
 } from '/src/lib/characterStorage';
-import {
-    exportPartySnapshot,
-    getLocalParty,
-    importPartySnapshot,
-    listLocalPartyCodes,
-    parsePartySnapshot,
-    readActivePartyCode,
-} from '/src/lib/partyStorage';
-import '../party.css';
 
 export default function importExport() {
     function download(content, fileName, contentType) {
@@ -56,63 +47,6 @@ export default function importExport() {
         download(JSON.stringify(characterData), filename, 'application/json');
     }
 
-    function exportParty() {
-        try {
-            const code = readActivePartyCode();
-            if (!code) {
-                alert('There is no active local party to export.');
-                return;
-            }
-            const party = getLocalParty(code);
-            if (!party) {
-                alert('The active local party could not be found.');
-                return;
-            }
-            download(
-                JSON.stringify(exportPartySnapshot(code, party), null, 2),
-                `${code.toLowerCase()}-party.json`,
-                'application/json'
-            );
-        } catch (error) {
-            alert(`The party snapshot could not be exported: ${error.message}`);
-        }
-    }
-
-    function importParty(e) {
-        const file = e.target.files[0];
-        e.target.value = '';
-        if (!file) {
-            return;
-        }
-        if (file.size > 100 * 1024) {
-            alert('Party snapshot files must be 100 KB or smaller.');
-            return;
-        }
-
-        const reader = new FileReader();
-        reader.onload = function(event) {
-            try {
-                const snapshot = JSON.parse(event.target.result);
-                const { code } = parsePartySnapshot(snapshot);
-                const hasExistingParty = listLocalPartyCodes().includes(code);
-                const replaceExisting = hasExistingParty
-                    ? window.confirm(`Replace the existing local snapshot for ${code}?`)
-                    : false;
-                if (hasExistingParty && !replaceExisting) {
-                    return;
-                }
-                importPartySnapshot(snapshot, replaceExisting);
-                window.location.href = '/party';
-            } catch (error) {
-                alert(`The party file could not be imported: ${error.message}`);
-            }
-        };
-        reader.onerror = function() {
-            alert('The selected party file could not be read.');
-        };
-        reader.readAsText(file);
-    }
-
     function deleteAllData() {
         if (clearAllLocalData()) {
             window.location.href = '/';
@@ -132,16 +66,6 @@ export default function importExport() {
                 <blockquote><p>The data is saved locally as a JSON file into your default <i>Downloads</i> directory.</p></blockquote>
                 <br/>
                 <hr/>
-                <br/>
-                <section id="party-snapshots" className="party-snapshot-section">
-                    <h2>PARTY SNAPSHOTS (LOCAL PREVIEW)</h2>
-                    <blockquote><p>Party snapshots let you move a local Party preview between devices manually. Importing an existing party code replaces that local snapshot after confirmation. This does not connect devices or enable online sync.</p></blockquote>
-                    <label htmlFor="export-party">Export the currently selected local party:</label><br/>
-                    <button id="export-party" className="party-snapshot-button" onClick={exportParty}>EXPORT PARTY</button>
-                    <label htmlFor="import-party">Import a party snapshot JSON file:</label><br/>
-                    <input type="file" id="import-party" className="party-snapshot-button" accept=".json,application/json" onChange={importParty}/>
-                </section>
-                <br/>
                 <br/>
                 <h2>IMPORT CHARACTER</h2>
                 <label for="import">Load Character and game-state from a local file:</label><br/>

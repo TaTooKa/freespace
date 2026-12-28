@@ -2,13 +2,20 @@ const assert = require('node:assert/strict');
 const test = require('node:test');
 
 const {
+  leaveRemoteParty,
   flushPendingMember,
   publishMember,
 } = require('./partySync');
 const {
   isRemoteParty,
+  readActivePartyCode,
+  readMemberId,
   readPendingMember,
+  getOrCreateMemberId,
+  saveLocalParty,
   savePendingMember,
+  setActivePartyCode,
+  setRemoteParty,
 } = require('./partyStorage');
 
 function createLocalStorage() {
@@ -149,4 +156,34 @@ test('invalid queued member data is rejected before syncing', () => {
     () => savePendingMember('DEMA42', 'MARA2X', { id: 'MARA2X' }),
     /invalid/i
   );
+});
+
+test('leaving removes the online membership and local party data', async () => {
+  const localStorage = createLocalStorage();
+  global.window = {
+    localStorage,
+    crypto: { getRandomValues: (bytes) => bytes.fill(1) },
+    fetch: async (url, options) => {
+      const mutation = JSON.parse(options.body);
+      assert.equal(mutation.action, 'leave');
+      return createResponse(200, {
+        party: { version: mutation.version, members: {} },
+      });
+    },
+  };
+
+  const memberId = getOrCreateMemberId('DEMA42');
+  const member = createMember(memberId, 'Mara');
+  const party = { version: 1, members: { [memberId]: member } };
+  saveLocalParty('DEMA42', party);
+  setRemoteParty('DEMA42', true);
+  setActivePartyCode('DEMA42');
+  savePendingMember('DEMA42', memberId, member);
+
+  await leaveRemoteParty('DEMA42', memberId, party);
+
+  assert.equal(isRemoteParty('DEMA42'), false);
+  assert.equal(readPendingMember('DEMA42'), null);
+  assert.equal(readActivePartyCode(), null);
+  assert.equal(readMemberId('DEMA42'), null);
 });

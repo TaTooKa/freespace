@@ -10,15 +10,24 @@ const PARTY_TTL_SECONDS = 60 * 60 * 24 * 60;
 const MAX_PARTY_BYTES = 12 * 1024;
 const MAX_REQUEST_BYTES = 16 * 1024;
 const MAX_PARTY_MEMBERS = 12;
+const EMPTY_MEMBERS_MARKER = '__empty';
 
 const CAS_SCRIPT = `
 local function publicJson(party)
   local members = {}
   for memberId, slot in pairs(party.members) do
-    local snapshot = string.sub(slot.snapshot, 1, string.len(slot.snapshot) - 1) .. ',"synced_at":' .. tostring(slot.synced_at) .. '}'
-    table.insert(members, cjson.encode(memberId) .. ':' .. snapshot)
+    if memberId ~= '__empty' then
+      local snapshot = string.sub(slot.snapshot, 1, string.len(slot.snapshot) - 1) .. ',"synced_at":' .. tostring(slot.synced_at) .. '}'
+      table.insert(members, cjson.encode(memberId) .. ':' .. snapshot)
+    end
   end
   return '{"version":' .. tostring(party.version) .. ',"members":{' .. table.concat(members, ',') .. '}}'
+end
+
+local function persistEmptyMembersMarker(party)
+  if next(party.members) == nil then
+    party.members.__empty = true
+  end
 end
 
 local action = ARGV[1]
@@ -47,6 +56,9 @@ if not raw then
 end
 
 local party = cjson.decode(raw)
+if party.members.__empty == true then
+  party.members.__empty = nil
+end
 if tonumber(ARGV[3]) ~= tonumber(party.version) + 1 then
   return {0, raw}
 end
@@ -74,6 +86,7 @@ local public = publicJson(party)
 if string.len(public) > tonumber(ARGV[7]) then
   return {-3, raw}
 end
+persistEmptyMembersMarker(party)
 local encoded = cjson.encode(party)
 redis.call('SET', KEYS[1], encoded, 'EX', tonumber(ARGV[6]))
 return {1, encoded}
@@ -96,16 +109,32 @@ function parseStoredParty(value) {
     typeof stored !== 'object' ||
     Array.isArray(stored) ||
     Object.keys(stored).some((key) => !['version', 'members'].includes(key)) ||
-    !Number.isSafeInteger(stored.version) ||
-    !stored.members ||
-    typeof stored.members !== 'object' ||
-    Array.isArray(stored.members)
+    !Number.isSafeInteger(stored.version)
   ) {
     throw new Error('Stored party data has an invalid shape.');
   }
+  const storedMembers =
+    Array.isArray(stored.members) && stored.members.length === 0
+      ? {}
+      : stored.members;
+  if (
+    !storedMembers ||
+    typeof storedMembers !== 'object' ||
+    Array.isArray(storedMembers)
+  ) {
+    throw new Error('Stored party member map has an invalid shape.');
+  }
   const members = {};
-  Object.keys(stored.members).forEach((memberId) => {
-    const slot = stored.members[memberId];
+  const memberIds = Object.keys(storedMembers);
+  const hasEmptyMembersMarker = storedMembers[EMPTY_MEMBERS_MARKER] === true;
+  if (hasEmptyMembersMarker && memberIds.length !== 1) {
+    throw new Error('Stored party empty-member marker is invalid.');
+  }
+  memberIds.forEach((memberId) => {
+    if (memberId === EMPTY_MEMBERS_MARKER && hasEmptyMembersMarker) {
+      return;
+    }
+    const slot = storedMembers[memberId];
     if (
       !isPartyCode(memberId) ||
       !slot ||

@@ -1,5 +1,5 @@
 const {
-  clearActivePartyCode,
+  clearLocalParty,
   clearPendingMember,
   getOrCreateMemberId,
   getLocalParty,
@@ -109,9 +109,7 @@ async function leaveRemoteParty(code, memberId, initialParty = null) {
       party = await getParty(code);
     }
     if (!party) {
-      clearPendingMember(code);
-      setRemoteParty(code, false);
-      clearActivePartyCode();
+      clearLocalParty(code);
       return null;
     }
     let result;
@@ -126,16 +124,11 @@ async function leaveRemoteParty(code, memberId, initialParty = null) {
       if (error.code !== 'party_not_found') {
         throw error;
       }
-      clearPendingMember(code);
-      setRemoteParty(code, false);
-      clearActivePartyCode();
+      clearLocalParty(code);
       return null;
     }
     if (!result.conflict) {
-      saveLocalParty(code, result.party);
-      clearPendingMember(code);
-      setRemoteParty(code, false);
-      clearActivePartyCode();
+      clearLocalParty(code);
       return result.party;
     }
     party = result.party;

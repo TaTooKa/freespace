@@ -236,25 +236,6 @@ function getLocalParty(code) {
   return party;
 }
 
-function listLocalPartyCodes() {
-  const storage = getStorage();
-  if (!storage) {
-    return [];
-  }
-
-  const codes = [];
-  for (let index = 0; index < storage.length; index += 1) {
-    const key = storage.key(index);
-    if (key && key.startsWith(PARTY_PREFIX)) {
-      const code = key.slice(PARTY_PREFIX.length);
-      if (isPartyCode(code)) {
-        codes.push(code);
-      }
-    }
-  }
-  return codes.sort();
-}
-
 function saveLocalParty(code, party) {
   if (!isPartyCode(code)) {
     throw new Error('Party codes must contain six characters from the supported alphabet.');
@@ -353,6 +334,21 @@ function clearPendingMember(code) {
     throw new Error('Party codes must contain six characters from the supported alphabet.');
   }
   requireStorage().removeItem(`${PENDING_MEMBER_PREFIX}${code}`);
+}
+
+function clearLocalParty(code) {
+  if (!isPartyCode(code)) {
+    throw new Error('Party codes must contain six characters from the supported alphabet.');
+  }
+
+  const storage = requireStorage();
+  storage.removeItem(`${PARTY_PREFIX}${code}`);
+  storage.removeItem(`${MEMBER_ID_PREFIX}${code}`);
+  storage.removeItem(`${REMOTE_PARTY_PREFIX}${code}`);
+  storage.removeItem(`${PENDING_MEMBER_PREFIX}${code}`);
+  if (storage.getItem(ACTIVE_PARTY_KEY) === code) {
+    storage.removeItem(ACTIVE_PARTY_KEY);
+  }
 }
 
 function createPublicMemberSnapshot(bundle, memberId, traitCatalog) {
@@ -463,114 +459,19 @@ function createPublicMemberSnapshot(bundle, memberId, traitCatalog) {
   };
 }
 
-function parsePartySnapshot(value) {
-  if (
-    !isRecord(value) ||
-    !hasOnlyKeys(value, ['code', 'version', 'members']) ||
-    !isPartyCode(value.code)
-  ) {
-    throw new Error('The file must contain a valid six-character party code.');
-  }
-  const { code, ...party } = value;
-  if (!isValidParty(party)) {
-    throw new Error('The file does not contain a valid party snapshot.');
-  }
-  return { code, party };
-}
-
-function exportPartySnapshot(code, party) {
-  if (!isPartyCode(code) || !isValidParty(party)) {
-    throw new Error('A valid party is required for export.');
-  }
-  return {
-    code,
-    version: party.version,
-    members: JSON.parse(JSON.stringify(party.members)),
-  };
-}
-
-function importPartySnapshot(value, replaceExisting = false) {
-  const { code, party } = parsePartySnapshot(value);
-  const storage = requireStorage();
-  const partyKey = `${PARTY_PREFIX}${code}`;
-  const remoteKey = `${REMOTE_PARTY_PREFIX}${code}`;
-  const pendingKey = `${PENDING_MEMBER_PREFIX}${code}`;
-  const oldParty = storage.getItem(partyKey);
-  const oldActiveCode = storage.getItem(ACTIVE_PARTY_KEY);
-  const oldRemoteMarker = storage.getItem(remoteKey);
-  const oldPendingMember = storage.getItem(pendingKey);
-
-  if (oldParty !== null && !replaceExisting) {
-    throw new Error(`A local copy of party ${code} already exists.`);
-  }
-
-  try {
-    storage.setItem(partyKey, JSON.stringify(party));
-    storage.setItem(ACTIVE_PARTY_KEY, code);
-    storage.removeItem(remoteKey);
-    storage.removeItem(pendingKey);
-  } catch (error) {
-    const rollbackErrors = [];
-    try {
-      if (oldParty === null) {
-        storage.removeItem(partyKey);
-      } else {
-        storage.setItem(partyKey, oldParty);
-      }
-    } catch (rollbackError) {
-      rollbackErrors.push(rollbackError.message);
-    }
-    try {
-      if (oldPendingMember === null) {
-        storage.removeItem(pendingKey);
-      } else {
-        storage.setItem(pendingKey, oldPendingMember);
-      }
-    } catch (rollbackError) {
-      rollbackErrors.push(rollbackError.message);
-    }
-    try {
-      if (oldActiveCode === null) {
-        storage.removeItem(ACTIVE_PARTY_KEY);
-      } else {
-        storage.setItem(ACTIVE_PARTY_KEY, oldActiveCode);
-      }
-    } catch (rollbackError) {
-      rollbackErrors.push(rollbackError.message);
-    }
-    try {
-      if (oldRemoteMarker === null) {
-        storage.removeItem(remoteKey);
-      } else {
-        storage.setItem(remoteKey, oldRemoteMarker);
-      }
-    } catch (rollbackError) {
-      rollbackErrors.push(rollbackError.message);
-    }
-    const rollbackMessage = rollbackErrors.length
-      ? ` Rollback also failed: ${rollbackErrors.join('; ')}`
-      : '';
-    throw new Error(`Could not import the party snapshot: ${error.message}.${rollbackMessage}`);
-  }
-  return code;
-}
-
 module.exports = {
   clearActivePartyCode,
+  clearLocalParty,
   createPublicMemberSnapshot,
-  exportPartySnapshot,
   generateCode,
   getLocalParty,
   getOrCreateMemberId,
   readMemberId,
   readPendingMember,
   isRemoteParty,
-  importPartySnapshot,
   isPartyCode,
   isValidParty,
   isValidPartyMember: isValidMember,
-  listLocalPartyCodes,
-  parsePartySnapshot,
   readActivePartyCode,
   savePendingMember,
   saveLocalParty,
