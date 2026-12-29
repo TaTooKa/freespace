@@ -92,6 +92,14 @@ test('public snapshot contains bounded character data but excludes private notes
       traits: { skillAcePilot: true, vehicleModuleShields: true },
       challenges: [
         {
+          name: 'Character arc',
+          progress: 55,
+          rank: 'epic',
+          state: 'active',
+          characterArc: true,
+          lastProgressedAt: 30,
+        },
+        {
           name: 'Older',
           progress: 20,
           rank: 'short',
@@ -140,6 +148,7 @@ test('public snapshot contains bounded character data but excludes private notes
   assert.equal(snapshot.name, 'Mara');
   assert.equal(snapshot.state, 'IN A BAD SPOT');
   assert.equal(snapshot.health, 0);
+  assert.deepEqual(snapshot.arc, { name: 'Revenge', progress: 55 });
   assert.deepEqual(snapshot.traits, ['ACE PILOT', 'SHIELDS']);
   assert.deepEqual(snapshot.vehicleModules, ['SHIELDS']);
   assert.deepEqual(

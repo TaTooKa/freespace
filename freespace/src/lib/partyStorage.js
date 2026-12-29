@@ -402,7 +402,12 @@ function createPublicMemberSnapshot(bundle, memberId, traitCatalog) {
 
   const activeChallenges = bundle.challenges
     .map((challenge, index) => ({ challenge, index }))
-    .filter(({ challenge }) => challenge && challenge.state === 'active')
+    .filter(
+      ({ challenge }) =>
+        challenge &&
+        challenge.state === 'active' &&
+        !challenge.characterArc
+    )
     .sort((left, right) => {
       const timeDifference =
         Number(right.challenge.lastProgressedAt || 0) -
