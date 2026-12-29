@@ -495,6 +495,14 @@ function PartyPage() {
           </section>
         )}
       </div>
+
+      <br/>
+      <br/>
+      <hr/>
+      <br/>
+      <br/>
+      <br/>
+
     </Layout>
   );
 }
