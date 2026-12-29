@@ -196,6 +196,21 @@
   margin: 0;
 }
 
+.party-member-stats div:not(.party-member-state) {
+  margin: 2px 0;
+  border-bottom: 1px dashed #444;
+}
+
+.party-member-stats div:not(.party-member-state) dd {
+  font-size: .75em;
+  color: #AAA;
+  border: 1px solid #333;
+  padding: 1px 3px;
+  border-radius: 5px;
+  background: #060b15;
+  margin: 0 -10px 0 0;
+}
+
 .party-member-state {
   color: #65c6ff;
   font-weight: 700;
