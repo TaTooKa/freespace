@@ -314,7 +314,7 @@ import { loadTraits, saveTraitState } from '/src/lib/characterStorage';
         {
             "name": "ReinforcedHull",
             "title": "REINFORCED HULL",
-            "description": 'Your vehicle is heavily armored. Whenever you would <a href="/prompts/suffer-prompts#pay-the-consequences">PAY THE CONSEQUENCES</a> by withstanding damage to it, and the most obvious outcome would be to have your vehicle disabled or destroyed, you can ignore that fact by having its armor take the brunt of that damage instead. You can do this only once until you have an opportunity to properly fix or patch its Reinforced Hull.',
+            "description": 'Your vehicle is heavily armored. Whenever you would <a href="/prompts/fate-prompts#pay-the-consequences">PAY THE CONSEQUENCES</a> by withstanding damage to it, and the most obvious outcome would be to have your vehicle disabled or destroyed, you can ignore that fact by having its armor take the brunt of that damage instead. You can do this only once until you have an opportunity to properly fix or patch its Reinforced Hull.',
             "affectedPrompts": ["PayTheConsequences"]
         },
         {
@@ -332,7 +332,7 @@ import { loadTraits, saveTraitState } from '/src/lib/characterStorage';
         {
             "name": "Shields",
             "title": "SHIELDS",
-            "description": 'While in your vehicle, whenever you would <a href="/prompts/suffer-prompts#pay-the-consequences">PAY THE CONSEQUENCES</a> because it receives damage, if you are <i>IN CONTROL</i> disregard that outcome; instead the Shields flicker and you are put <i>IN A BAD SPOT</i>. If you already were <i>IN A BAD SPOT</i>, disregard that outcome but your vehicle’s shields are completely depleted. With your shields down, the next source of damage could be lethal. You can only bring your shields up again if you <a href="/prompts/general-prompts#secure-an-advantage">SECURE AN ADVANTAGE</a> with <span class="stat">INTELLECT</span> and you succeed.',
+            "description": 'While in your vehicle, whenever you would <a href="/prompts/fate-prompts#pay-the-consequences">PAY THE CONSEQUENCES</a> because it receives damage, if you are <i>IN CONTROL</i> disregard that outcome; instead the Shields flicker and you are put <i>IN A BAD SPOT</i>. If you already were <i>IN A BAD SPOT</i>, disregard that outcome but your vehicle’s shields are completely depleted. With your shields down, the next source of damage could be lethal. You can only bring your shields up again if you <a href="/prompts/general-prompts#secure-an-advantage">SECURE AN ADVANTAGE</a> with <span class="stat">INTELLECT</span> and you succeed.',
             "affectedPrompts": ["PayTheConsequences"]
         },
         {
