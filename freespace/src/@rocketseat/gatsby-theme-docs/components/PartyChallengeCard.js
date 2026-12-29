@@ -1,7 +1,7 @@
 import React from 'react';
 
 const PartyChallengeCard = ({ challenge }) => (
-  <article className={`party-challenge-card state-${challenge.state.toLowerCase()}`}>
+  <article className={`party-challenge-card state-${challenge.state.toLowerCase()}${challenge.crew ? ' crew' : ''}`}>
     <div className="party-challenge-heading">
       <strong>{challenge.name || 'Unnamed challenge'}</strong>
       <span>{challenge.progress}%</span>

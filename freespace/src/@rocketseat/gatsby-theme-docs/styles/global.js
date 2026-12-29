@@ -1845,6 +1845,11 @@ export default function GlobalStyle() {
             background: #242d39ff;
           }
 
+          .challenge-container.crew.state-active {
+            box-shadow: inset 0 0 15px #a4a324;
+            background: #222313;
+          }
+
           .challenge-container.state-fulfilled {
             border: 1px solid #146157ff;
             box-shadow: inset 0 0 15px #146157ff;

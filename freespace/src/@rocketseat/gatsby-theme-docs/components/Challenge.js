@@ -39,6 +39,7 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
   classes += " state-" + challenge['state'];
   classes += " "+chType;
   classes += characterArc ? " characterArc" : "";
+  classes += ownerIsCrew ? " crew" : "";
 
   useEffect(() => {
     toggleBlockControls(challenge['state']);
