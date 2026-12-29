@@ -110,6 +110,26 @@ test('existing character and challenge values are preserved across load and save
   assert.equal(JSON.parse(localStorage.getItem('challenges'))[0].progress, '40');
 });
 
+test('character arc challenges remain personal when loaded and saved', () => {
+  const localStorage = createLocalStorage({
+    challenges: JSON.stringify([
+      { name: 'Character arc', characterArc: true, crew: true },
+      { name: 'Crew challenge', characterArc: false, crew: true },
+    ]),
+  });
+  global.window = { localStorage };
+
+  const challenges = storage.loadChallenges();
+  assert.deepEqual(challenges.map(({ crew }) => crew), [false, true]);
+
+  challenges[0].crew = true;
+  assert.equal(storage.saveChallenges(challenges), true);
+  assert.deepEqual(
+    JSON.parse(localStorage.getItem('challenges')).map(({ crew }) => crew),
+    [false, true]
+  );
+});
+
 test('malformed character data is backed up and reported without replacing the original', () => {
   const localStorage = createLocalStorage({ character: '{bad json' });
   global.window = { localStorage };

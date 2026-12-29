@@ -1604,6 +1604,7 @@ export default function GlobalStyle() {
             .challenge-controls {
               transition: 0.5s ease-in;
               max-height: 200px;
+              container-type: inline-size;
             }
 
             .progress-bar-container {
@@ -1699,18 +1700,19 @@ export default function GlobalStyle() {
             }
 
             .selectors-container {
-              display: flex;
-              flex-flow: row;
-              flex-wrap: wrap;
+              display: grid;
+              grid-template-columns: repeat(3, minmax(0, 1fr));
               margin: 10px 0;
 
-              .ranks-container {
+              .ranks-container,
+              .state-container,
+              .owner-container {
                 margin: 3px 5px;
                 display: flex;
-                flex-basis: 150px;
-                flex-grow: 1;
                 text-align: center;
-                .rank-label {
+                .rank-label,
+                .state-label,
+                .owner-label {
                   font-size: 0.7em;
                   font-weight: bold;
                   width: 30%;
@@ -1727,6 +1729,7 @@ export default function GlobalStyle() {
                   padding: 5px;
                   margin: 0 5px;
                   flex-grow: 1;
+                  min-width: 0;
                   font-family: 'EuroStyle';
                   font-weight: bold;
                   letter-spacing: 0.1em;
@@ -1741,39 +1744,16 @@ export default function GlobalStyle() {
                 }
               }
 
-              .state-container {
-                margin: 3px 5px;
-                display: flex;
-                flex-basis: 150px;
-                flex-grow: 1;
-                text-align: center;
-                .state-label {
-                  font-size: 0.7em;
-                  font-weight: bold;
-                  width: 30%;
-                  padding: 8px 0 0 0;
-                }
-                select {
-                  border: 1px solid ${theme.colors.turquoise};
-                  border-radius: 5px;
-                  color: ${theme.colors.turquoise};
-                  cursor: pointer;
-                  background-color: ${theme.darkcolors.background};
-                  box-shadow: inset 0 0 5px ${theme.colors.turquoise};
-                  height: 30px;
-                  padding: 5px;
-                  margin: 0 5px;
-                  flex-grow: 1;
-                  font-family: 'EuroStyle';
-                  font-weight: bold;
-                  letter-spacing: 0.1em;
-                  text-align: center;
-                }
-              }
-
             }
-            .crew-challenge-toggle {
-              display: none;
+            @media screen and (max-width: 900px) {
+              .selectors-container {
+                grid-template-columns: 1fr;
+              }
+            }
+            @container (max-width: 680px) {
+              .selectors-container {
+                grid-template-columns: 1fr;
+              }
             }
             .hidden-selectors-container {
               display: none;

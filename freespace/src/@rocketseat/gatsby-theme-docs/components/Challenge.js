@@ -20,10 +20,12 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
   const chProgressId = "chProgress"+chType+"-"+index; 
   const chRankName = "chRank-"+chType+"-"+index;
   const chStateName = "chState"+chType+"-"+index;
+  const chOwnerName = "chOwner-"+chType+"-"+index;
   var makeProgressButtonId = "makeProgressButton"+chType+"-"+index;
   var revertProgressButtonId = "revertProgressButton"+chType+"-"+index;
   var minimized = challenge["minimized"];
   var characterArc = challenge["characterArc"];
+  var ownerIsCrew = !characterArc && challenge.crew === true;
   var challengeDescription = challenge['state'] + " challenge";
   if ( characterArc ) {
     challengeDescription+= " (CHARACTER ARC)";
@@ -48,8 +50,12 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
 
   const handleChange = (event) => {
     const target = event.target;
-    const value = target.type === 'checkbox' ? target.checked : target.value;
     const key = target.name;
+    const value = target.type === 'checkbox'
+      ? target.checked
+      : key === 'crew'
+        ? target.value === 'true'
+        : target.value;
 
     let tempChallenges = [...challenges];
     tempChallenges[index][key] = value;
@@ -304,6 +310,8 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
     var makeProgressButtonEl = document.getElementById(makeProgressButtonId);
     var revertProgressButtonEl = document.getElementById(revertProgressButtonId);
     var rankSelectEl = document.getElementById(chRankName);
+    var ownerSelectEl = document.getElementById(chOwnerName);
+    ownerSelectEl.disabled = state !== "active" || characterArc === true;
 
     if ( state === "active" ) {
       makeProgressButtonEl.disabled = false;
@@ -377,15 +385,13 @@ const Challenge = ({challenge, index, challenges, setChallenges, chType, otherCh
             </select>
           </div>
 
-          <label className="crew-challenge-toggle">
-            <input
-              type="checkbox"
-              name="crew"
-              checked={challenge.crew === true}
-              onChange={handleChange}
-            />
-            CREW
-          </label>
+          <div class="owner-container">
+            <span class="owner-label">OWNER:</span>
+            <select name="crew" id={chOwnerName} onChange={handleChange}>
+              <option value="false" selected={!ownerIsCrew} style={{fontFamily: "sans-serif"}}>PERSONAL</option>
+              <option value="true" selected={ownerIsCrew} style={{fontFamily: "sans-serif"}}>CREW</option>
+            </select>
+          </div>
 
         </div>
 

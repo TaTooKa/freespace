@@ -205,7 +205,13 @@ function isValidChallenge(challenge) {
 }
 
 function normalizeChallenges(challenges) {
-  return challenges.map((challenge) => createChallenge(challenge));
+  return challenges.map((challenge) => {
+    const normalized = createChallenge(challenge);
+    if (normalized.characterArc) {
+      normalized.crew = false;
+    }
+    return normalized;
+  });
 }
 
 function writeEntries(entries, changedKeys) {
