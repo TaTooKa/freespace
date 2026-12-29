@@ -457,6 +457,9 @@ function PartyPage() {
             {party && (
               <section className="party-ship">
                 <h2>SPACESHIP</h2>
+                <blockquote>
+                  <p>These are the shared Modules that all characters contribute for the crew.</p>
+                </blockquote>
                 {shipModules.size ? (
                   <ul>
                     {Array.from(shipModules.entries()).map(([module, owners]) => (

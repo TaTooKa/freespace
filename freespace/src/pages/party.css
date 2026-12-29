@@ -146,6 +146,7 @@
   font-size: 1.8rem;
   font-weight: bold;
   margin: 0;
+  font-family: 'EuroStyle';
 }
 
 .party-member-xp {
@@ -236,8 +237,14 @@
   display: flex;
   flex: 1 1 115px;
   font-size: 0.8rem;
+  min-width: max-content;
   justify-content: space-between;
   padding: 0.45rem;
+}
+
+.party-track > span,
+.party-track > strong {
+  white-space: nowrap;
 }
 
 .party-track-value {
